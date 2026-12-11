@@ -12,5 +12,6 @@
 
 return [
     // 'an english string' => 'The displayed english string',
+    'Site header highlights' => 'Site header highlights',
     'Only JPEG, PNG, GIF and WebP images can be used here.' => 'Only JPEG, PNG, GIF and WebP images can be used here.',
 ];

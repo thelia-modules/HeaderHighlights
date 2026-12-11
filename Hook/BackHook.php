@@ -15,6 +15,7 @@ namespace HeaderHighlights\Hook;
 use HeaderHighlights\HeaderHighlights;
 use Thelia\Core\Event\Hook\HookRenderBlockEvent;
 use Thelia\Core\Hook\BaseHook;
+use Thelia\Core\TheliaKernel;
 use Thelia\Tools\URL;
 
 /**
@@ -26,11 +27,38 @@ class BackHook extends BaseHook
 {
     public static function getSubscribedHooks(): array
     {
+        // Core 3.5 groups the screens by trade: the link goes to the Content menu.
+        // Older cores keep it in the Tools menu (their Content menu can be hidden).
+        if (self::hasContentMenu()) {
+            return [
+                'main.top-menu-content' => [
+                    ['type' => 'back', 'method' => 'onMainTopMenuContent'],
+                ],
+            ];
+        }
+
         return [
             'main.top-menu-tools' => [
                 ['type' => 'back', 'method' => 'onMainTopMenuTools'],
             ],
         ];
+    }
+
+    private static function hasContentMenu(): bool
+    {
+        return version_compare(TheliaKernel::THELIA_VERSION, '3.5.0', '>=');
+    }
+
+    public function onMainTopMenuContent(HookRenderBlockEvent $event): void
+    {
+        $event->add(
+            [
+                'id' => 'content_menu_header_highlights',
+                'class' => '',
+                'url' => URL::getInstance()?->absoluteUrl('/admin/module/HeaderHighlights'),
+                'title' => $this->trans('Site header highlights', [], HeaderHighlights::TRANSLATION_DOMAIN),
+            ]
+        );
     }
 
     /**

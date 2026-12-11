@@ -12,6 +12,7 @@ return array(
     'Image' => 'Image',
     'Image Block Already Define' => 'Le bloc d\'image sélectionné existe déjà',
     'Recommended size for the picture is 780 x 480' => 'La taille recommandée pour votre image est 780 x 480',
+    'Site header highlights' => 'Bandeau d\'en-tête',
     'Title' => 'Titre',
     'Your catchphrase' => 'Votre accroche',
     'lower_right_block' => 'bloc bas droit (3)',
