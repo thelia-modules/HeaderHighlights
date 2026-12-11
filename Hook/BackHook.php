@@ -27,19 +27,14 @@ class BackHook extends BaseHook
 {
     public static function getSubscribedHooks(): array
     {
-        // Core 3.5 groups the screens by trade: the link goes to the Content menu.
-        // Older cores keep it in the Tools menu (their Content menu can be hidden).
-        if (self::hasContentMenu()) {
-            return [
-                'main.top-menu-content' => [
-                    ['type' => 'back', 'method' => 'onMainTopMenuContent'],
-                ],
-            ];
-        }
-
+        // Both hooks are always declared: the core keeps the module_hook rows of an upgraded
+        // shop, so the version check lives in the methods (Tools before 3.5, Content from 3.5).
         return [
             'main.top-menu-tools' => [
                 ['type' => 'back', 'method' => 'onMainTopMenuTools'],
+            ],
+            'main.top-menu-content' => [
+                ['type' => 'back', 'method' => 'onMainTopMenuContent'],
             ],
         ];
     }
@@ -51,6 +46,10 @@ class BackHook extends BaseHook
 
     public function onMainTopMenuContent(HookRenderBlockEvent $event): void
     {
+        if (!self::hasContentMenu()) {
+            return;
+        }
+
         $event->add(
             [
                 'id' => 'content_menu_header_highlights',
@@ -68,6 +67,10 @@ class BackHook extends BaseHook
      */
     public function onMainTopMenuTools(HookRenderBlockEvent $event): void
     {
+        if (self::hasContentMenu()) {
+            return;
+        }
+
         $event->add(
             [
                 'id' => 'tools_menu_header_highlights',
