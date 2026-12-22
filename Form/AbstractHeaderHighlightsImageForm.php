@@ -37,9 +37,9 @@ abstract class AbstractHeaderHighlightsImageForm extends BaseForm
     {
         $categoriesArray = [];
         $categories = (new CategoryQuery)->find();
-        $lang = ($this->request->hasSession()
-            ? $this->request->getSession()->get('thelia.current.lang')
-            : null) ?? \Thelia\Model\Lang::getDefaultLanguage();
+        $lang = $this->request->hasSession()
+            ? $this->request->getSession()->getAdminLang()
+            : \Thelia\Model\Lang::getDefaultLanguage();
         $categoriesArray[Translator::getInstance()->trans('Choose a category', [], HeaderHighlights::TRANSLATION_DOMAIN)] = "";
         foreach ($categories as $category) {
             $categoryTitle = $category
