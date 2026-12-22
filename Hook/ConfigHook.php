@@ -49,8 +49,9 @@ class ConfigHook extends BaseHook
     public function onModuleConfiguration(HookRenderEvent $event): void
     {
         $request = $this->getRequest();
+        // The language the controller saves in, never the one of the storefront.
         $locale = (null !== $request && $request->hasSession())
-            ? ($request->getSession()->get('thelia.current.lang')?->getLocale() ?? 'en_US')
+            ? $request->getSession()->getAdminLang()->getLocale()
             : (LangQuery::create()->findOneByByDefault(true)?->getLocale() ?? 'en_US');
         $tab = $request?->query->get('tab', 'desktop') ?? 'desktop';
 
@@ -77,17 +78,7 @@ class ConfigHook extends BaseHook
 
     private function buildImagesData(string $displayType, string $locale): array
     {
-        $query = HeaderHighlightsQuery::create();
-
-        $query->useHeaderHighlightsI18nQuery()
-            ->filterByLocale($locale)
-            ->endUse()
-            ->withColumn('header_highlights_i18n.TITLE', 'i18n_TITLE')
-            ->withColumn('header_highlights_i18n.CALL_TO_ACTION', 'i18n_CALL_TO_ACTION')
-            ->withColumn('header_highlights_i18n.URL', 'i18n_URL')
-            ->withColumn('header_highlights_i18n.CATCHPHRASE', 'i18n_CATCHPHRASE');
-
-        $rows = $query
+        $rows = HeaderHighlightsQuery::create()
             ->filterByDisplayType($displayType)
             ->orderByImageBlock()
             ->find();
@@ -106,13 +97,15 @@ class ConfigHook extends BaseHook
             );
 
             $block = $headerHighlights->getImageBlock();
+            // A block with no translation yet gets empty texts and keeps its image.
+            $headerHighlights->setLocale($locale);
             $images[$block] = [
                 'ID' => $headerHighlights->getId(),
-                'TITLE' => $headerHighlights->getVirtualColumn('i18n_TITLE') ?? '',
+                'TITLE' => $headerHighlights->getTitle() ?? '',
                 'CATEGORY' => $headerHighlights->getCategoryId(),
-                'CTA' => $headerHighlights->getVirtualColumn('i18n_CALL_TO_ACTION') ?? '',
-                'URL' => $headerHighlights->getVirtualColumn('i18n_URL') ?? '',
-                'CATCHPHRASE' => $headerHighlights->getVirtualColumn('i18n_CATCHPHRASE') ?? '',
+                'CTA' => $headerHighlights->getCallToAction() ?? '',
+                'URL' => $headerHighlights->getUrl() ?? '',
+                'CATCHPHRASE' => $headerHighlights->getCatchphrase() ?? '',
                 'IMAGE_URL' => $fileUrl ?? '',
                 'ORIGINAL_IMAGE_URL' => $originalFileUrl ?? '',
                 'IMAGE_BLOCK' => $block,
