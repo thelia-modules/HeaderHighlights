@@ -12,9 +12,12 @@
 
 namespace HeaderHighlights\Twig;
 
+use HeaderHighlights\Model\HeaderHighlightsQuery;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 use Symfony\UX\TwigComponent\Attribute\ExposeInTemplate;
 use Thelia\Api\Service\DataAccess\DataAccessService;
+use Thelia\Domain\Localization\Service\LangService;
+use Thelia\Model\CategoryQuery;
 
 #[AsTwigComponent(name: 'HeaderHighlights', template: '@HeaderHighlightsModule/components/HeaderHighlights.html.twig')]
 class HeaderHighlights
@@ -25,9 +28,10 @@ class HeaderHighlights
     #[ExposeInTemplate()]
     public array $mobiles = [];
 
-    public function __construct(private DataAccessService $dataAccessService)
-    {
-        $this->dataAccessService = $dataAccessService;
+    public function __construct(
+        private DataAccessService $dataAccessService,
+        private LangService $langService,
+    ) {
     }
 
     public function getImages(): array
@@ -65,11 +69,32 @@ class HeaderHighlights
                 continue;
             }
 
+            if ('' === (string) ($image['headerHighlights']['i18ns']['url'] ?? '')) {
+                $image['headerHighlights']['i18ns']['url'] = $this->categoryUrlOf((int) ($image['headerHighlights']['id'] ?? 0));
+            }
+
             $blocks[(int) ($image['headerHighlights']['imageBlock'] ?? 0)] = $image;
         }
 
         ksort($blocks);
 
         return $blocks;
+    }
+
+    /**
+     * Where the button of a block leads when no address is typed: the category chosen for it,
+     * as long as visitors can see it.
+     */
+    private function categoryUrlOf(int $highlightId): string
+    {
+        $categoryId = HeaderHighlightsQuery::create()->findPk($highlightId)?->getCategoryId();
+
+        if (null === $categoryId) {
+            return '';
+        }
+
+        $category = CategoryQuery::create()->filterByVisible(1)->findPk($categoryId);
+
+        return null === $category ? '' : $category->getUrl($this->langService->getLocale());
     }
 }
