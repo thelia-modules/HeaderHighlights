@@ -48,6 +48,11 @@ abstract class AbstractHeaderHighlightsImageForm extends BaseForm
 
             $categoriesArray[$categoryTitle] = $category->getId();
         }
+        $sizeHint = Translator::getInstance()->trans(
+            'Recommended size for the picture is 780 x 480',
+            [],
+            HeaderHighlights::TRANSLATION_DOMAIN
+        );
         /** @var HeaderHighlightsImage $carousel */
         for ($i = 1; $i <= HeaderHighlights::IMAGE_COUNT; $i++) {
             $id = $i;
@@ -141,13 +146,12 @@ abstract class AbstractHeaderHighlightsImageForm extends BaseForm
                         ],
                         'required' => false,
                         'label' => Translator::getInstance()->trans('Image', [], HeaderHighlights::TRANSLATION_DOMAIN),
+                        // The Smarty screen reads the hint from the label attributes.
                         'label_attr' => [
                             'for' => 'file',
-                            'help' => Translator::getInstance()->trans('Recommended size for the picture is 780 x 480',
-                                [],
-                                HeaderHighlights::TRANSLATION_DOMAIN
-                            )
+                            'help' => $sizeHint,
                         ],
+                        'help' => $sizeHint,
                     ]
                 )
                 ->add(
