@@ -23,7 +23,7 @@ CREATE TABLE `header_highlights`
         FOREIGN KEY (`category_id`)
         REFERENCES `category` (`id`)
         ON UPDATE RESTRICT
-        ON DELETE CASCADE
+        ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
