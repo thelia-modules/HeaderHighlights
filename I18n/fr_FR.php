@@ -3,6 +3,7 @@
 return array(
     'Button Libelle' => 'Libellé de votre bouton',
     'Button Link' => 'Lien de votre bouton',
+    'Call to action' => 'Appel à l\'action',
     'Catchphrase' => 'Accroche',
     'Category' => 'Catégorie',
     'Choose a category' => 'Choisissez une catégorie',
