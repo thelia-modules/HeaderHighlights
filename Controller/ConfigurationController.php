@@ -23,6 +23,7 @@ use Thelia\Controller\Admin\BaseAdminController;
 use Thelia\Core\Event\File\FileCreateOrUpdateEvent;
 use Thelia\Core\Event\TheliaEvents;
 use Thelia\Core\Form\TheliaFormFactory;
+use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Template\ParserContext;
 use Thelia\Form\Exception\FormValidationException;
 use Thelia\Model\LangQuery;
@@ -38,6 +39,10 @@ class ConfigurationController extends BaseAdminController
         TheliaFormFactory $formFactory,
         $displayType
     ): RedirectResponse|Response|null {
+        if (null !== $refusal = $this->checkAuth([], [HeaderHighlights::getModuleCode()], AccessManager::UPDATE)) {
+            return $refusal;
+        }
+
         $clazz = match ($displayType) {
             'mobile' => HeaderHighlightsMobileImageForm::class,
             'desktop' => HeaderHighlightsDesktopImageForm::class,
