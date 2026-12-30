@@ -112,6 +112,27 @@ final class ActivationTest extends IntegrationTestCase
         self::assertTrue($this->hasTable('header_highlights_image_i18n'));
     }
 
+    /**
+     * A shop that never activated the module still updates it: Composer brings the new version and
+     * `module:refresh` runs its scripts from the one it knows.
+     */
+    #[Test]
+    public function updatingTheModuleBeforeItsFirstActivationChangesNothing(): void
+    {
+        $tables = $this->installScriptTables();
+        $this->con->exec('SET FOREIGN_KEY_CHECKS = 0');
+        foreach ($tables as $table) {
+            $this->con->exec('DROP TABLE IF EXISTS `'.$table.'`');
+        }
+        $this->con->exec('SET FOREIGN_KEY_CHECKS = 1');
+
+        (new HeaderHighlights())->update('2.2.2', '2.3.6', $this->con);
+
+        foreach ($tables as $table) {
+            self::assertFalse($this->hasTable($table), $table.' is left to the activation.');
+        }
+    }
+
     private function activate(): void
     {
         $module = new HeaderHighlights();

@@ -62,6 +62,14 @@ class HeaderHighlights extends BaseModule
      */
     public function update($currentVersion, $newVersion, ?ConnectionInterface $con = null): void
     {
+        $con ??= Propel::getWriteConnection('TheliaMain');
+
+        // A module never activated has no table to change: its activation creates them as they are now.
+        // Version 1.0 had header_highlights_image alone.
+        if (!$this->hasTable($con, 'header_highlights') && !$this->hasTable($con, 'header_highlights_image')) {
+            return;
+        }
+
         $finder = Finder::create()
             ->name('*.sql')
             ->depth(0)
